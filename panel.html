@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>پنل | ادونوا</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="boot" class="loading">در حال بارگذاری…</div>
+<div id="shell" class="shell hidden">
+  <header class="topbar">
+    <div class="who"><strong>ادونوا</strong><span class="badge green" id="roleBadge"></span></div>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="sidebar">منو</button>
+  </header>
+  <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+    <a class="logo" href="panel.html">ادونوا</a>
+    <div id="sideUser" style="font-size:.85rem;color:#B9CEFF;margin-bottom:.8rem"></div>
+    <nav id="nav" style="display:grid;gap:.2rem"></nav>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="logout">خروج از حساب</button>
+  </aside>
+  <div class="scrim hidden" id="scrim"></div>
+  <main class="content" id="view" tabindex="-1"></main>
+</div>
+<script type="module" src="panel.js"></script>
+</body></html>
