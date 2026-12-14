@@ -6,7 +6,7 @@
   <form id="form" class="auth-card" novalidate>
     <h1>ورود به ادونوا</h1>
     <div id="setup" class="msg error hidden">اتصال به Supabase تنظیم نشده است. فایل js/config.js را کامل کنید.</div>
-    <label>ایمیل<input class="field ltr" name="email" type="email" autocomplete="email"></label>
+    <label>نام کاربری یا ایمیل<input class="field ltr" name="email" autocomplete="username" autocapitalize="none"></label>
     <label>رمز عبور<input class="field ltr" name="password" type="password" autocomplete="current-password"></label>
     <div id="msg" class="msg error hidden" role="alert"></div>
     <button class="btn" id="submit">ورود</button>
@@ -16,15 +16,16 @@
 <script type="module">
   import { supabase, configured, authError } from "./core.js";
   import { withBusy } from "./core.js";
+  import { loginToEmail } from "./alias.js";
   const form = document.getElementById("form"), msg = document.getElementById("msg");
   if (!configured) document.getElementById("setup").classList.remove("hidden");
   else { const { data } = await supabase.auth.getSession(); if (data.session) location.replace("panel.html"); }
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); msg.classList.add("hidden");
     if (!configured) return;
-    const email = form.email.value.trim(), password = form.password.value;
+    const email = loginToEmail(form.email.value), password = form.password.value;
     const fail = (t) => { msg.textContent = t; msg.classList.remove("hidden"); };
-    if (!email || !password) return fail("ایمیل و رمز عبور را وارد کنید.");
+    if (!form.email.value.trim() || !password) return fail("نام کاربری و رمز عبور را وارد کنید.");
     await withBusy(document.getElementById("submit"), "در حال ورود…", async () => {
       try {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
