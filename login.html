@@ -6,26 +6,28 @@
   <form id="form" class="auth-card" novalidate>
     <h1>ورود به ادونوا</h1>
     <div id="setup" class="msg error hidden">اتصال به Supabase تنظیم نشده است. فایل js/config.js را کامل کنید.</div>
-    <label>نام کاربری یا ایمیل<input class="field ltr" name="email" autocomplete="username" autocapitalize="none"></label>
+    <label>نام و نام خانوادگی (مدیران: ایمیل)<input class="field" name="email" autocomplete="username"></label>
     <label>رمز عبور<input class="field ltr" name="password" type="password" autocomplete="current-password"></label>
     <div id="msg" class="msg error hidden" role="alert"></div>
     <button class="btn" id="submit">ورود</button>
-    <p style="margin:0;text-align:center;font-size:.9rem">حساب ندارید؟ <a href="register.html">ثبت‌نام کنید</a></p>
+    <p class="msg ok" style="margin:0;font-size:.85rem">رمز عبور خود را هرگز فراموش نکنید و آن را به کسی ندهید. اگر فراموش کردید، فقط مدیر مدرسه می‌تواند رمز جدید بگذارد.</p>
+    <p style="margin:0;text-align:center;font-size:.9rem">حساب را مدیر مدرسه برای شما می‌سازد. <a href="index.html">بازگشت به صفحهٔ اصلی</a></p>
   </form>
 </main>
 <script type="module">
   import { supabase, configured, authError } from "./core.js";
   import { withBusy } from "./core.js";
-  import { loginToEmail } from "./alias.js";
+  import { nameToEmail } from "./alias.js";
   const form = document.getElementById("form"), msg = document.getElementById("msg");
   if (!configured) document.getElementById("setup").classList.remove("hidden");
   else { const { data } = await supabase.auth.getSession(); if (data.session) location.replace("panel.html"); }
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); msg.classList.add("hidden");
     if (!configured) return;
-    const email = loginToEmail(form.email.value), password = form.password.value;
+    const password = form.password.value;
     const fail = (t) => { msg.textContent = t; msg.classList.remove("hidden"); };
-    if (!form.email.value.trim() || !password) return fail("نام کاربری و رمز عبور را وارد کنید.");
+    if (!form.email.value.trim() || !password) return fail("نام و نام خانوادگی و رمز عبور را وارد کنید.");
+    const email = await nameToEmail(form.email.value);
     await withBusy(document.getElementById("submit"), "در حال ورود…", async () => {
       try {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
