@@ -1,5 +1,6 @@
 import { supabase, configured, getProfile, ROLE_LABEL, esc } from "./core.js";
-import { page_overview, page_schools, page_users } from "./pages1.js";
+import { page_overview, page_schools } from "./pages1.js";
+import { page_users } from "./users.js";
 import { page_classes, page_myclasses, page_announcements, page_account } from "./pages2.js";
 
 const COMMON_END = [["account", "حساب من"]];
