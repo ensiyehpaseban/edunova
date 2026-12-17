@@ -1,5 +1,6 @@
 import { supabase, configured, getProfile, ROLE_LABEL, esc } from "./core.js";
-import { page_overview, page_schools } from "./pages1.js";
+import { page_overview } from "./pages1.js";
+import { page_schools } from "./schools.js";
 import { page_users } from "./users.js";
 import { page_classes, page_announcements, page_account } from "./pages2.js";
 import { page_myclasses } from "./myclasses.js";
