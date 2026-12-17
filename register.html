@@ -5,39 +5,40 @@
 <main class="auth-wrap">
   <form id="form" class="auth-card" novalidate>
     <h1>ثبت‌نام دانش‌آموز</h1>
-    <div id="setup" class="msg error hidden">اتصال به Supabase تنظیم نشده است. فایل js/config.js را کامل کنید.</div>
+    <div id="setup" class="msg error hidden">اتصال به Supabase تنظیم نشده است.</div>
     <label>نام و نام خانوادگی<input class="field" name="full_name" autocomplete="name"></label>
-    <label>ایمیل<input class="field ltr" name="email" type="email" autocomplete="email"></label>
-    <label>رمز عبور<input class="field ltr" name="password" type="password" autocomplete="new-password"></label>
-    <label>کد مدرسه<input class="field ltr" name="invite_code" style="text-transform:uppercase">
-      <span class="hint">کد را مدیر مدرسه به شما می‌دهد. بدون کد هم ثبت‌نام می‌شوید، اما به مدرسه‌ای وصل نخواهید بود.</span></label>
+    <label>رمز عبور<input class="field ltr" name="password" type="password" autocomplete="new-password"><span class="hint">دست‌کم ۸ نویسه. آن را هرگز فراموش نکنید.</span></label>
+    <label>کد مدرسه<input class="field ltr" name="invite_code" style="text-transform:uppercase"><span class="hint">کد را مدیر مدرسه به شما می‌دهد. بدون کد، به مدرسه‌ای وصل نمی‌شوید.</span></label>
     <div id="msg" class="msg error hidden" role="alert"></div>
     <button class="btn" id="submit">ثبت‌نام</button>
-    <p style="margin:0;text-align:center;font-size:.9rem">قبلاً ثبت‌نام کرده‌اید؟ <a href="login.html">وارد شوید</a></p>
-    <p style="margin:0;text-align:center;font-size:.8rem;color:var(--royal-700)">حساب معلم و مدیر مدرسه را مدیر بالادست می‌سازد.</p>
+    <p class="msg ok" style="margin:0;font-size:.85rem">اگر رمزتان را فراموش کردید، فقط مدیر مدرسه می‌تواند رمز جدید بگذارد.</p>
+    <p style="margin:0;text-align:center;font-size:.9rem">قبلاً ثبت‌نام کرده‌اید؟ <a href="login.html">وارد شوید</a> · <a href="index.html">صفحهٔ اصلی</a></p>
   </form>
 </main>
 <script type="module">
   import { supabase, configured, authError } from "./core.js";
   import { withBusy } from "./core.js";
+  import { nameToEmail, normalizeName } from "./alias.js";
   const form = document.getElementById("form"), msg = document.getElementById("msg");
   if (!configured) document.getElementById("setup").classList.remove("hidden");
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); msg.classList.add("hidden");
     if (!configured) return;
     const show = (t, ok) => { msg.className = "msg " + (ok ? "ok" : "error"); msg.textContent = t; };
-    const full_name = form.full_name.value.trim(), email = form.email.value.trim(), password = form.password.value;
+    const full_name = form.full_name.value.trim(), password = form.password.value;
     const invite_code = form.invite_code.value.trim();
-    if (full_name.length < 3) return show("نام و نام خانوادگی را کامل وارد کنید.");
-    if (!email) return show("ایمیل را وارد کنید.");
+    if (normalizeName(full_name).length < 3) return show("نام و نام خانوادگی را کامل وارد کنید.");
     if (password.length < 8) return show("رمز عبور باید دست‌کم ۸ نویسه باشد.");
+    const email = await nameToEmail(full_name);
     await withBusy(document.getElementById("submit"), "در حال ثبت‌نام…", async () => {
       try {
-        // نقش از ورودی کاربر خوانده نمی‌شود؛ پایگاه داده همیشه «دانش‌آموز» می‌سازد.
         const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name, invite_code } } });
-        if (error) return show(authError(error.message));
+        if (error) {
+          if (error.message.toLowerCase().includes("already")) return show("کسی با همین نام قبلاً ثبت‌نام کرده است. نام را کمی متمایز بنویسید (مثلاً «علی رضایی ب»).");
+          return show(authError(error.message));
+        }
         if (data.session) location.replace("panel.html");
-        else show("ثبت‌نام انجام شد. پیوند ارسال‌شده به ایمیل خود را باز کنید، سپس وارد شوید.", true);
+        else show("ثبت‌نام انجام شد. اگر وارد پنل نشدید، از صفحهٔ ورود با نام و رمز وارد شوید.", true);
       } catch (err) { show(authError(String(err))); }
     });
   });
