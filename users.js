@@ -19,6 +19,21 @@ export async function page_users(root, { profile, supabase: sb }) {
     toast("رمز جدید ثبت شد. آن را به خود کاربر بدهید.");
   }
 
+  const canDelete = (u) => u.id !== profile.id && ((isSuper && u.role !== "super_admin") || (profile.role === "school_admin" && ["teacher", "student"].includes(u.role)));
+
+  async function deleteUser(userId, name, role) {
+    const extra = role === "student" ? "" : " اطلاعیه‌هایی که او منتشر کرده هم پاک می‌شود.";
+    if (!confirm(`حساب «${name}» برای همیشه حذف می‌شود و قابل بازگشت نیست.${extra} ادامه می‌دهید؟`)) return;
+    const { error } = await sb.functions.invoke("admin-create-user", { body: { action: "delete_user", user_id: userId } });
+    if (error) {
+      let msg = "حذف انجام نشد.";
+      try { msg = (await error.context.json()).error || msg; } catch (e) { /* ignore */ }
+      return toast(msg, "error");
+    }
+    toast("کاربر حذف شد.");
+    load();
+  }
+
   async function load() {
     const [users, schools] = await Promise.all([
       sb.from("profiles").select("id, full_name, role, school_id, username, created_at").order("created_at", { ascending: false }),
@@ -43,10 +58,11 @@ export async function page_users(root, { profile, supabase: sb }) {
         ${rows.length ? `<ul class="list">${rows.map((u) => `<li><div><b>${esc(u.full_name || "بدون نام")}</b>
           <div class="sub">${esc(sName[u.school_id] ?? "بدون مدرسه")} · عضویت: ${formatJalali(u.created_at)}</div></div>
           <div style="display:flex;gap:.4rem;align-items:center"><span class="badge">${ROLE_LABEL[u.role]}</span>
-          ${u.role !== "super_admin" ? `<button class="btn ghost small" data-reset="${u.id}">رمز جدید</button>` : ""}</div></li>`).join("")}</ul>` : `<p class="empty">کاربری پیدا نشد.</p>`}</section>`;
+          ${u.role !== "super_admin" ? `<button class="btn ghost small" data-reset="${u.id}">رمز جدید</button>` : ""}${canDelete(u) ? `<button class="btn danger small" data-del="${u.id}" data-name="${esc(u.full_name || "بدون نام")}" data-role="${u.role}">حذف</button>` : ""}</div></li>`).join("")}</ul>` : `<p class="empty">کاربری پیدا نشد.</p>`}</section>`;
 
     root.querySelector("#flt").onchange = (e) => { filter = e.target.value; load(); };
     root.querySelectorAll("[data-reset]").forEach((b) => b.onclick = () => resetPassword(b.dataset.reset));
+    root.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => deleteUser(b.dataset.del, b.dataset.name, b.dataset.role));
     root.querySelector("#gen").onclick = () => {
       const chars = "abcdefghjkmnpqrstuvwxyz23456789";
       const bytes = crypto.getRandomValues(new Uint8Array(8));
