@@ -8,13 +8,15 @@ import { page_questions } from "./questions.js";
 import { page_samples } from "./samples.js";
 import { page_exams } from "./exams.js";
 import { page_myexams } from "./myexams.js";
+import { page_online } from "./online.js";
+import { page_library } from "./library.js";
 
 const COMMON_END = [["account", "حساب من"]];
 const NAV = {
   super_admin: [["overview", "نمای کلی"], ["schools", "مدارس"], ["users", "کاربران"], ...COMMON_END],
-  school_admin: [["overview", "نمای کلی"], ["classes", "کلاس‌ها"], ["users", "معلمان و دانش‌آموزان"], ["questions", "بانک سؤال"], ["exams", "آزمون‌ها"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
-  teacher: [["overview", "نمای کلی"], ["myclasses", "کلاس‌های من"], ["questions", "بانک سؤال"], ["exams", "آزمون‌ها"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
-  student: [["overview", "نمای کلی"], ["myclasses", "کلاس‌های من"], ["samples", "نمونه سؤال‌ها"], ["myexams", "آزمون‌ها"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
+  school_admin: [["overview", "نمای کلی"], ["classes", "کلاس‌ها"], ["users", "معلمان و دانش‌آموزان"], ["questions", "بانک سؤال"], ["exams", "آزمون‌ها"], ["online", "کلاس آنلاین"], ["library", "کتابخانه"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
+  teacher: [["overview", "نمای کلی"], ["myclasses", "کلاس‌های من"], ["questions", "بانک سؤال"], ["exams", "آزمون‌ها"], ["online", "کلاس آنلاین"], ["library", "کتابخانه"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
+  student: [["overview", "نمای کلی"], ["myclasses", "کلاس‌های من"], ["samples", "نمونه سؤال‌ها"], ["myexams", "آزمون‌ها"], ["online", "کلاس آنلاین"], ["library", "کتابخانه"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
 };
 
 const PAGES = {
@@ -27,6 +29,8 @@ const PAGES = {
   samples: page_samples,
   exams: page_exams,
   myexams: page_myexams,
+  online: page_online,
+  library: page_library,
   announcements: page_announcements,
   account: page_account,
 };
