@@ -6,13 +6,15 @@ import { page_classes, page_announcements, page_account } from "./pages2.js";
 import { page_myclasses } from "./myclasses.js";
 import { page_questions } from "./questions.js";
 import { page_samples } from "./samples.js";
+import { page_exams } from "./exams.js";
+import { page_myexams } from "./myexams.js";
 
 const COMMON_END = [["account", "حساب من"]];
 const NAV = {
   super_admin: [["overview", "نمای کلی"], ["schools", "مدارس"], ["users", "کاربران"], ...COMMON_END],
-  school_admin: [["overview", "نمای کلی"], ["classes", "کلاس‌ها"], ["users", "معلمان و دانش‌آموزان"], ["questions", "بانک سؤال"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
-  teacher: [["overview", "نمای کلی"], ["myclasses", "کلاس‌های من"], ["questions", "بانک سؤال"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
-  student: [["overview", "نمای کلی"], ["myclasses", "کلاس‌های من"], ["samples", "نمونه سؤال‌ها"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
+  school_admin: [["overview", "نمای کلی"], ["classes", "کلاس‌ها"], ["users", "معلمان و دانش‌آموزان"], ["questions", "بانک سؤال"], ["exams", "آزمون‌ها"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
+  teacher: [["overview", "نمای کلی"], ["myclasses", "کلاس‌های من"], ["questions", "بانک سؤال"], ["exams", "آزمون‌ها"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
+  student: [["overview", "نمای کلی"], ["myclasses", "کلاس‌های من"], ["samples", "نمونه سؤال‌ها"], ["myexams", "آزمون‌ها"], ["announcements", "اطلاعیه‌ها"], ...COMMON_END],
 };
 
 const PAGES = {
@@ -23,6 +25,8 @@ const PAGES = {
   myclasses: page_myclasses,
   questions: page_questions,
   samples: page_samples,
+  exams: page_exams,
+  myexams: page_myexams,
   announcements: page_announcements,
   account: page_account,
 };
